@@ -30,7 +30,7 @@ app.set('trust proxy', 1);
 app.use(helmet());
 app.use(
   cors({
-    origin: env.clientUrl || true,
+    origin: env.nodeEnv === 'production' && !process.env.CLIENT_URL ? true : env.clientUrl,
     credentials: true,
   })
 );

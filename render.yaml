@@ -21,21 +21,9 @@ services:
         sync: false
       - key: GROQ_MODEL
         value: openai/gpt-oss-120b
-      - key: GEMINI_API_KEY
-        sync: false
       - key: CLOUDINARY_CLOUD_NAME
         sync: false
       - key: CLOUDINARY_API_KEY
         sync: false
       - key: CLOUDINARY_API_SECRET
-        sync: false
-      - key: CHROMA_URL
-        sync: false
-      - key: CHROMA_COLLECTION
-        value: legalflow_document_chunks
-      - key: CHROMA_API_KEY
-        sync: false
-      - key: CHROMA_TENANT
-        sync: false
-      - key: CHROMA_DATABASE
         sync: false
