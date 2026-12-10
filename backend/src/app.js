@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -13,13 +16,21 @@ import chatRoutes from './routes/chat.routes.js';
 import dashboardRoutes from './routes/dashboard.routes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const frontendDistPath = path.resolve(__dirname, '../../frontend/dist');
+const frontendIndexPath = path.join(frontendDistPath, 'index.html');
+
 const app = express();
+
+// Trust reverse proxy headers on Render so rate limiting works accurately
+app.set('trust proxy', 1);
 
 // Security headers and CORS
 app.use(helmet());
 app.use(
   cors({
-    origin: env.clientUrl,
+    origin: env.clientUrl || true,
     credentials: true,
   })
 );
@@ -42,7 +53,7 @@ const apiLimiter = rateLimit({
 
 app.use('/api', apiLimiter);
 
-// Routes
+// API Routes
 app.use('/api/health', healthRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/clients', clientRoutes);
@@ -51,6 +62,17 @@ app.use('/api/documents', documentRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/dashboard', dashboardRoutes);
+
+// Serve built React frontend in production from the same origin (eliminates CORS)
+if (env.nodeEnv === 'production' && fs.existsSync(frontendIndexPath)) {
+  app.use(express.static(frontendDistPath));
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      return res.sendFile(frontendIndexPath);
+    }
+    return next();
+  });
+}
 
 // 404 and centralized error handling
 app.use(notFoundHandler);

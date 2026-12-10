@@ -1,6 +1,8 @@
 import axios from 'axios';
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? '/api' : 'http://localhost:5000/api');
 
 const api = axios.create({
   baseURL: API_URL,
@@ -26,7 +28,8 @@ api.interceptors.response.use(
       'An unexpected network error occurred';
 
     if (error.response?.status === 401) {
-      const isAuthRoute = error.config?.url?.includes('/auth/login') ||
+      const isAuthRoute =
+        error.config?.url?.includes('/auth/login') ||
         error.config?.url?.includes('/auth/register');
       if (!isAuthRoute) {
         localStorage.removeItem('legalflow_token');

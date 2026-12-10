@@ -161,16 +161,19 @@ npm run build
 
 ---
 
-## Deployment
+## Deployment (Single-Service on Render — Zero CORS Issues)
 
-### Backend on Render
-1. Create a Web Service pointing to `backend/` as the root directory.
-2. Build command: `npm install`
-3. Start command: `npm start`
-4. Set environment variables: `NODE_ENV=production`, `MONGODB_URI`, `JWT_SECRET`, `GROQ_API_KEY`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, and `CLIENT_URL` (your deployed Vercel URL).
+A `render.yaml` Blueprint is included at the repository root so Express serves both `/api/*` and the built React frontend (`frontend/dist`) from the same origin.
 
-### Frontend on Vercel
-1. Import the repository and set the root directory to `frontend/`.
-2. Framework preset: `Vite`.
-3. Set environment variable: `VITE_API_URL=https://<your-render-backend>.onrender.com/api`.
-4. Deploy and verify `GET /api/health`, login, document upload, and AI chat persistence against the live backend.
+1. In [Render Dashboard](https://dashboard.render.com), click **New +** → **Web Service** (or **Blueprint** to auto-read `render.yaml`) and connect `https://github.com/Bhaskar2810/legalAi`.
+2. Leave **Root Directory** blank (repo root), and set:
+   - **Build Command:** `npm --prefix backend install && npm --prefix frontend install && npm --prefix frontend run build`
+   - **Start Command:** `npm --prefix backend start`
+   - **Health Check Path:** `/api/health`
+3. Add environment variables in Render:
+   - `NODE_ENV=production`
+   - `MONGODB_URI`, `JWT_SECRET`, `GROQ_API_KEY`, `GROQ_MODEL=openai/gpt-oss-120b`
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+   - `GEMINI_API_KEY` + Chroma Cloud (`CHROMA_API_KEY`, `CHROMA_TENANT`, `CHROMA_DATABASE`, `CHROMA_COLLECTION=legalflow_document_chunks`) or a hosted `CHROMA_URL` for RAG document search
+   - `CLIENT_URL=https://<your-render-service>.onrender.com`
+4. Do **not** set `VITE_API_URL` when deploying as a single service so the frontend automatically calls same-origin `/api`.
